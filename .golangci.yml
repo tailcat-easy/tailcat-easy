@@ -1,0 +1,51 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: none
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - misspell
+    - staticcheck
+    - unused
+  settings:
+    errcheck:
+      exclude-functions:
+        - (io.Closer).Close
+        - (net.Conn).Close
+        - (*net.UnixConn).Close
+        - (net.Conn).SetDeadline
+        - (net.Conn).SetReadDeadline
+        - (net.Conn).SetWriteDeadline
+        - (net.Listener).Close
+        - (*os.File).Close
+        - (*os.File).Sync
+        - (golang.org/x/sys/windows/registry.Key).Close
+        - (*github.com/tailcat-easy/tailcat-easy/core/node.Node).Close
+        - (*github.com/tailcat-easy/tailcat-easy/core/tunnel.ForwardHandle).Close
+        - (*github.com/tailcat-easy/tailcat-easy/core/tunnel.SOCKS5Handle).Close
+        - (*github.com/tailcat-easy/tailcat-easy/core/mcp.Server).Close
+        - os.Remove
+        - os.RemoveAll
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+    staticcheck:
+      checks:
+        - all
+        - -QF1001
+        - -QF1003
+        - -QF1008
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - errcheck
+
+formatters:
+  enable:
+    - gofmt

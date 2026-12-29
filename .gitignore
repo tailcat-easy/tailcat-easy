@@ -1,0 +1,40 @@
+bin/
+build/
+dist/
+*.exe
+*.aar
+*.aab
+*.xcframework
+*.apk
+state.json
+state.json.tmp
+state.json.lock
+coverage.out
+coverage.html
+coverage.txt
+*.out
+*.test
+
+# Secrets & signing keys (never commit)
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+.env
+.env.*
+
+# Python & OS / editor artifacts
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Android Gradle caches & generated Go jniLibs
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/jniLibs/

@@ -1,0 +1,493 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable version to rehearse without publishing (vX.Y.Z)
+        type: string
+        required: true
+        default: v0.3.0
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Verify Tests & Vet
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate release version
+        id: version
+        env:
+          VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" == workflow_dispatch ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main && "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Go
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Vet (Linux, Windows, macOS & Android)
+        run: |
+          go vet ./...
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet ./...
+          GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go vet ./...
+          GOOS=android GOARCH=arm64 CGO_ENABLED=0 go vet ./...
+
+      - name: Run unit & E2E tests
+        run: go test -count=1 -race ./...
+
+  build:
+    name: Build (${{ matrix.goos }}/${{ matrix.goarch }})
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: windows
+            os_label: windows
+            goarch: amd64
+            archive: zip
+          - goos: windows
+            os_label: windows
+            goarch: arm64
+            archive: zip
+          - goos: linux
+            os_label: linux
+            goarch: amd64
+            archive: tar.gz
+          - goos: linux
+            os_label: linux
+            goarch: arm64
+            archive: tar.gz
+          - goos: darwin
+            os_label: macos
+            goarch: amd64
+            archive: tar.gz
+          - goos: darwin
+            os_label: macos
+            goarch: arm64
+            archive: tar.gz
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Go
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Cross-compile CLI & GUI
+        env:
+          CGO_ENABLED: "0"
+          GOOS: ${{ matrix.goos }}
+          OS_LABEL: ${{ matrix.os_label }}
+          GOARCH: ${{ matrix.goarch }}
+          ARCHIVE: ${{ matrix.archive }}
+          REF_NAME: ${{ needs.test.outputs.version }}
+        run: |
+          set -euo pipefail
+          VERSION="${REF_NAME}"
+          STAGE_NAME="tailcat-easy-${VERSION}-${OS_LABEL}-${GOARCH}"
+          STAGE_DIR="dist/stage/${STAGE_NAME}"
+          mkdir -p "${STAGE_DIR}" dist/out
+
+          VER_LDFLAGS="-X main.version=${VERSION} -X github.com/tailcat-easy/tailcat-easy/core/version.Version=${VERSION}"
+          CLI_LDFLAGS="-s -w ${VER_LDFLAGS}"
+          if [ "${GOOS}" = "windows" ]; then
+            CLI_OUT="${STAGE_DIR}/tailcat-easy.exe"
+            GUI_OUT="${STAGE_DIR}/EasyTailcat.exe"
+            GUI_LDFLAGS="-s -w -H=windowsgui ${VER_LDFLAGS}"
+            # Embed the app icon + version info (rsrc_windows_*.syso). The
+            # committed .syso files carry 0.0.0.0; stamp the release version.
+            WIN_VER="${VERSION#v}"; WIN_VER="${WIN_VER%%-*}"
+            if printf '%s' "${WIN_VER}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+              for d in cmd/tailcat-easy-gui cmd/tailcat-easy; do
+                GOOS= GOARCH= go run github.com/tc-hib/go-winres@v0.3.3 make \
+                  --in winres/winres.json --arch "${GOARCH}" --out "${d}/rsrc" \
+                  --product-version "${WIN_VER}.0" --file-version "${WIN_VER}.0"
+              done
+            fi
+          else
+            CLI_OUT="${STAGE_DIR}/tailcat-easy"
+            GUI_OUT="${STAGE_DIR}/tailcat-easy-gui"
+            GUI_LDFLAGS="-s -w ${VER_LDFLAGS}"
+          fi
+
+          go build -trimpath -ldflags "${CLI_LDFLAGS}" -o "${CLI_OUT}" ./cmd/tailcat-easy
+          go build -trimpath -ldflags "${GUI_LDFLAGS}" -o "${GUI_OUT}" ./cmd/tailcat-easy-gui
+
+          cp LICENSE THIRD_PARTY_LICENSES.md README.md README.zh-TW.md README.zh-CN.md "${STAGE_DIR}/"
+
+          if [ "${ARCHIVE}" = "zip" ]; then
+            if command -v zip >/dev/null 2>&1; then
+              (cd dist/stage && zip -r -9 "../out/${STAGE_NAME}.zip" "${STAGE_NAME}")
+            else
+              (cd dist/stage && python3 -m zipfile -c "../out/${STAGE_NAME}.zip" "${STAGE_NAME}")
+            fi
+          else
+            tar -C dist/stage -czf "dist/out/${STAGE_NAME}.tar.gz" "${STAGE_NAME}"
+          fi
+          ls -lh dist/out/
+
+      - name: Upload build archive
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dist-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/out/*
+          if-no-files-found: error
+
+  build-android:
+    name: Build Android APK
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Go
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Setup Java 21
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: zulu
+          java-version: "21"
+
+      - name: Cache Gradle packages
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties', 'android/build.gradle.kts', 'android/app/build.gradle.kts') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Setup Android SDK (Platform 35, Build Tools & Pinned NDK)
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-${HOME}/android-sdk}}"
+          mkdir -p "${SDK_ROOT}"
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "${SDKMANAGER}" ] && [ -x "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          if [ -z "${SDKMANAGER}" ]; then
+            TMP_DIR="$(mktemp -d)"
+            trap 'rm -rf "${TMP_DIR}"' EXIT
+            CMDLINETOOLS_SHA256="2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258"
+            curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" \
+              -o "${TMP_DIR}/cmdline-tools.zip"
+            echo "${CMDLINETOOLS_SHA256}  ${TMP_DIR}/cmdline-tools.zip" | sha256sum -c -
+            if command -v unzip >/dev/null 2>&1; then
+              unzip -q "${TMP_DIR}/cmdline-tools.zip" -d "${TMP_DIR}"
+            else
+              python3 -m zipfile -e "${TMP_DIR}/cmdline-tools.zip" "${TMP_DIR}"
+            fi
+            rm -rf "${SDK_ROOT}/cmdline-tools/latest"
+            mkdir -p "${SDK_ROOT}/cmdline-tools"
+            mv "${TMP_DIR}/cmdline-tools" "${SDK_ROOT}/cmdline-tools/latest"
+            chmod +x "${SDK_ROOT}/cmdline-tools/latest/bin/"*
+            SDKMANAGER="${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          NDK_VER="28.2.13676358"
+          NDK_CC="${SDK_ROOT}/ndk/${NDK_VER}/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android24-clang"
+          (yes || true) | "${SDKMANAGER}" --sdk_root="${SDK_ROOT}" --licenses >/dev/null
+          if [ ! -x "${NDK_CC}" ]; then
+            "${SDKMANAGER}" --sdk_root="${SDK_ROOT}" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;${NDK_VER}"
+          else
+            "${SDKMANAGER}" --sdk_root="${SDK_ROOT}" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          fi
+          if [ ! -x "${NDK_CC}" ]; then
+            echo "::error::Pinned Android NDK ${NDK_VER} clang not found at ${NDK_CC}"
+            exit 1
+          fi
+          echo "ANDROID_HOME=${SDK_ROOT}" >> "${GITHUB_ENV}"
+          echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "${GITHUB_ENV}"
+          echo "ANDROID_X86_64_CC=${NDK_CC}" >> "${GITHUB_ENV}"
+
+      - name: Cross-compile Go engine for Android ABIs
+        env:
+          REF_NAME: ${{ needs.test.outputs.version }}
+        run: |
+          set -euo pipefail
+          VERSION="${REF_NAME}"
+          VER_LDFLAGS="-X main.version=${VERSION} -X github.com/tailcat-easy/tailcat-easy/core/version.Version=${VERSION}"
+          mkdir -p android/app/src/main/jniLibs/arm64-v8a android/app/src/main/jniLibs/x86_64
+          # Must use GOOS=android (not GOOS=linux) so Go's stdlib avoids
+          # Android seccomp-blocked syscalls (faccessat2, pidfd_open) on exec.
+          GOOS=android GOARCH=arm64 CGO_ENABLED=0 go build -trimpath \
+            -ldflags "-s -w ${VER_LDFLAGS}" \
+            -o android/app/src/main/jniLibs/arm64-v8a/libtailcat_easy.so \
+            ./cmd/tailcat-easy-gui
+          # Go requires external (cgo) linking for android/amd64.
+          GOOS=android GOARCH=amd64 CGO_ENABLED=1 CC="${ANDROID_X86_64_CC}" \
+            go build -tags netgo -trimpath \
+            -ldflags "-s -w ${VER_LDFLAGS}" \
+            -o android/app/src/main/jniLibs/x86_64/libtailcat_easy.so \
+            ./cmd/tailcat-easy-gui
+          ls -lh android/app/src/main/jniLibs/*/*
+
+      - name: Decode release keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 -d > "${RUNNER_TEMP}/release.keystore"
+          echo "ANDROID_KEYSTORE_PATH=${RUNNER_TEMP}/release.keystore" >> "${GITHUB_ENV}"
+
+      - name: Assemble Android APK
+        working-directory: android
+        env:
+          REF_NAME: ${{ needs.test.outputs.version }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease -PversionName="${REF_NAME}"
+
+      - name: Verify APK signing certificate
+        env:
+          VERSION: ${{ needs.test.outputs.version }}
+          # Public SHA-256 of the release certificate (also listed in README).
+          EXPECTED_CERT_SHA256: f9174d22d412949410a8d7c121d250b3f1073aa16c3fc0959370944b512daa62
+        run: |
+          set -euo pipefail
+          APKSIGNER="${ANDROID_HOME}/build-tools/35.0.0/apksigner"
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          "${ANDROID_HOME}/build-tools/35.0.0/aapt" dump badging "$APK" > "$RUNNER_TEMP/badging.txt"
+          head -1 "$RUNNER_TEMP/badging.txt" | grep -F "versionName='${VERSION#v}'"
+          ACTUAL="$("${APKSIGNER}" verify --print-certs android/app/build/outputs/apk/release/app-release.apk \
+            | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          echo "APK certificate SHA-256: ${ACTUAL}"
+          if [ "${ACTUAL}" != "${EXPECTED_CERT_SHA256}" ]; then
+            echo "::error::APK is not signed with the release key (check ANDROID_KEYSTORE_* secrets)"
+            exit 1
+          fi
+
+      - name: Package APK artifact
+        env:
+          REF_NAME: ${{ needs.test.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist/out
+          cp android/app/build/outputs/apk/release/app-release.apk \
+            "dist/out/EasyTailcat-${REF_NAME}-android.apk"
+          ls -lh dist/out/
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dist-android
+          path: dist/out/*.apk
+          if-no-files-found: error
+
+  docker:
+    name: Publish Docker image (GHCR)
+    needs: test
+    if: github.server_url == 'https://github.com' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Normalize GHCR image name
+        id: image
+        env:
+          REPO: ${{ github.repository }}
+        run: printf 'name=ghcr.io/%s\n' "${REPO,,}" >> "$GITHUB_OUTPUT"
+
+      # QEMU is only needed for the `apk add` step of the arm64 runtime
+      # stage; the Go binary itself is cross-compiled natively.
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
+        with:
+          images: ${{ steps.image.outputs.name }}
+          # semver tags also add `latest` for non-prerelease versions.
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+
+      - name: Build and push
+        id: push
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: VERSION=${{ github.ref_name }}
+
+      - name: Attest image provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-name: ${{ steps.image.outputs.name }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+  rehearsal:
+    name: Verify private release candidate
+    if: github.event_name == 'workflow_dispatch'
+    needs: [test, build, build-android]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.test.outputs.version }}
+    steps:
+      - name: Download all release archives
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: dist
+          pattern: dist-*
+          merge-multiple: true
+
+      - name: Checkout release notes and packaging scripts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docs/releases
+            scripts
+          path: src
+
+      - name: Generate Homebrew, Scoop and WinGet manifests
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          TAG: ${{ needs.test.outputs.version }}
+        run: python3 src/scripts/package_manifests.py dist "$REPO_URL" "$TAG"
+
+      - name: Verify packages, scan contents and check digests
+        run: |
+          set -euo pipefail
+          test -s "src/docs/releases/$VERSION.md"
+          python3 src/scripts/check_release.py dist "$VERSION"
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          tar -xzf "tailcat-easy-$VERSION-linux-amd64.tar.gz" --wildcards '*/tailcat-easy'
+          "./tailcat-easy-$VERSION-linux-amd64/tailcat-easy" version | grep -F "$VERSION"
+      - name: Save rehearsal manifests and checksums
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: rehearsal-metadata
+          retention-days: 3
+          path: |
+            dist/SHA256SUMS.txt
+            dist/tailcat-easy.rb
+            dist/tailcat-easy.json
+            dist/winget.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish Release
+    needs: [build, build-android]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download all release archives
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: dist
+          pattern: dist-*
+          merge-multiple: true
+
+      - name: Checkout release notes and packaging scripts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docs/releases
+            scripts
+          path: src
+
+      - name: Generate Homebrew, Scoop and WinGet manifests
+        if: "!contains(github.ref_name, '-')"
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: python3 src/scripts/package_manifests.py dist "$REPO_URL" "$TAG"
+
+      - name: Generate SHA256SUMS
+        shell: bash
+        working-directory: dist
+        run: |
+          shopt -s nullglob
+          sha256sum *.zip *.tar.gz *.apk *.rb *.json > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      # Verifiable with: gh attestation verify <file> --repo tailcat-easy/tailcat-easy
+      - name: Attest build provenance
+        if: github.server_url == 'https://github.com'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-checksums: dist/SHA256SUMS.txt
+
+      - name: Locate release notes
+        id: notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          f="src/docs/releases/${TAG}.md"
+          if [ -f "$f" ]; then echo "file=$f" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Publish GitHub Release
+        if: github.server_url == 'https://github.com'
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          files: dist/*
+          body_path: ${{ steps.notes.outputs.file }}
+          generate_release_notes: ${{ steps.notes.outputs.file == '' }}
+          prerelease: ${{ contains(github.ref_name, '-') }}

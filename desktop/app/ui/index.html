@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Easy Tailcat</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/dashboard.css" />
+  <link rel="stylesheet" href="/controls.css" />
+  <link rel="stylesheet" href="/lists.css" />
+  <link rel="stylesheet" href="/modals.css" />
+  <link rel="stylesheet" href="/settings.css" />
+  <link rel="stylesheet" href="/lock.css" />
+  <link rel="stylesheet" href="/layout.css" />
+</head>
+<body>
+  <!-- Fullscreen Numeric Passcode Lock Screen -->
+  <div class="lock-screen" id="lock-screen" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <div class="lock-glow" aria-hidden="true"></div>
+    <div class="lock-card">
+      <div class="lock-brand">
+        <div class="lock-logo-wrap">
+          <img class="lock-logo" src="/brand-mark.png" alt="Easy Tailcat" />
+        </div>
+        <h1 class="lock-title" id="lock-title" data-i18n="lock_title">輸入密碼</h1>
+        <span class="brand-device mono hidden" id="lock-device"></span>
+        <p class="lock-hint" id="lock-hint" data-i18n="lock_hint">請輸入數字密碼以開啟 APP</p>
+      </div>
+
+      <div class="pin-dots" id="lock-dots" aria-live="polite" aria-atomic="true">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+
+      <div class="pin-keypad" id="lock-keypad" role="group" data-i18n-aria="lock_keypad_aria" aria-label="數字鍵盤">
+        <button type="button" class="pin-key" data-digit="1">1</button>
+        <button type="button" class="pin-key" data-digit="2">2</button>
+        <button type="button" class="pin-key" data-digit="3">3</button>
+        <button type="button" class="pin-key" data-digit="4">4</button>
+        <button type="button" class="pin-key" data-digit="5">5</button>
+        <button type="button" class="pin-key" data-digit="6">6</button>
+        <button type="button" class="pin-key" data-digit="7">7</button>
+        <button type="button" class="pin-key" data-digit="8">8</button>
+        <button type="button" class="pin-key" data-digit="9">9</button>
+        <button type="button" class="pin-key pin-key-fn" id="lock-key-back" data-action="back" data-i18n-aria="lock_key_back" aria-label="刪除" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+            <line x1="18" y1="9" x2="12" y2="15"></line>
+            <line x1="12" y1="9" x2="18" y2="15"></line>
+          </svg>
+        </button>
+        <button type="button" class="pin-key" data-digit="0">0</button>
+        <button type="button" class="pin-key pin-key-submit" id="lock-key-submit" data-action="submit" data-i18n-aria="lock_key_submit" aria-label="確認解鎖" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-meta">
+          <span class="brand-title">Easy Tailcat</span>
+          <span class="brand-sep" aria-hidden="true">·</span>
+          <span class="brand-device mono" id="header-device">—</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-open-settings" type="button" data-i18n-title="settings_btn" data-i18n-aria="settings_btn" title="設定" aria-label="設定">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Streamlined Hero Status & Mode Switcher -->
+    <section class="panel dashboard-card" id="status-dashboard">
+      <div class="dash-body" aria-live="polite">
+        <div class="dash-mascot" id="dash-mascot" aria-hidden="true">
+          <img class="mascot-layer mascot-cat" src="/brand-mark-cat.png" alt="" />
+          <img class="mascot-layer mascot-portal-back" src="/brand-mark-portal-back.png" alt="" />
+          <div class="mascot-tail-clip">
+            <div class="mascot-tail-ext">
+              <img class="mascot-layer mascot-tail" src="/brand-mark-tail.png" alt="" />
+            </div>
+          </div>
+          <img class="mascot-layer mascot-portal-front" src="/brand-mark-portal-front.png" alt="" />
+        </div>
+        <div class="dash-identity">
+          <div class="dash-headline-row">
+            <span class="led amber" id="dash-led"></span>
+            <h1 class="dash-mode" id="dash-status" data-i18n="srv_status_starting">連線準備中…</h1>
+          </div>
+          <p class="dash-summary" id="dash-summary">—</p>
+        </div>
+        <div class="dash-kpi">
+          <div class="dash-kpi-val" id="dash-kpi-val">—</div>
+          <div class="dash-kpi-label" id="dash-kpi-label">—</div>
+        </div>
+      </div>
+
+      <!-- Strict Server XOR Client Segmented Switcher -->
+      <div class="mode-rocker" id="mode-rocker" data-mode="server" role="tablist" data-i18n-aria="mode_aria" aria-label="運作模式">
+        <button class="mode-btn active" id="mode-btn-server" role="tab" aria-selected="true" data-mode="server">
+          <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5"></path>
+            <path d="M5.5 9.5V19a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9.5"></path>
+            <path d="M10 21v-5a2 2 0 0 1 4 0v5"></path>
+          </svg>
+          <span class="mode-label" data-i18n="mode_server_label">被控端模式</span>
+        </button>
+        <button class="mode-btn" id="mode-btn-client" role="tab" aria-selected="false" data-mode="client">
+          <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="12" rx="3"></rect>
+            <path d="M8 20h8"></path>
+            <path d="M12 16v4"></path>
+          </svg>
+          <span class="mode-label" data-i18n="mode_client_label">控制端模式</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════
+         MODE 1: SERVER
+         ═══════════════════════════════════════════════ -->
+    <section class="view view-server" id="view-server">
+      <div class="view-col-main">
+        <!-- Instant Pair CTA -->
+        <button class="btn-primary" id="btn-host-pair" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          <span data-i18n="btn_host_pair">產生配對短碼</span>
+        </button>
+
+        <!-- Active pairing mini-banner (shown if user closed modal while waiting) -->
+        <div class="pair-live-banner hidden" id="pair-live-banner">
+          <div>
+            <div class="pair-live-label" data-i18n="pair_live_label">配對碼等待中（點擊顯示 QR）</div>
+            <div class="pair-live-code" id="pair-live-code">—</div>
+          </div>
+          <span class="led accent"></span>
+        </div>
+
+        <!-- Core 2 Switches -->
+        <div class="panel">
+          <div class="switch-row">
+            <div class="row-info">
+              <div class="row-title" data-i18n="srv_exit_title">當作上網出口</div>
+              <div class="row-sub" data-i18n="srv_exit_sub">讓配對裝置透過本機上網</div>
+            </div>
+            <label class="switch" data-i18n-aria="srv_exit_title" aria-label="當作上網出口">
+              <input type="checkbox" id="sw-exit-node" />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="switch-row">
+            <div class="row-info">
+              <div class="row-title" data-i18n="srv_rc_title">允許遠端操控</div>
+              <div class="row-sub" id="rc-status-sub" data-i18n="srv_rc_sub_off">供 AI 或控制端執行指令與檔案</div>
+            </div>
+            <label class="switch switch-warn" data-i18n-aria="srv_rc_title" aria-label="允許遠端操控">
+              <input type="checkbox" id="sw-remote-control" />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="view-col-side">
+        <!-- Authorized Clients (Primary List) -->
+        <div class="section">
+          <div class="section-head">
+            <div class="section-title">
+              <span data-i18n="srv_peers_title">已授權裝置</span>
+              <span class="count-pill" id="srv-peer-count">0</span>
+            </div>
+          </div>
+          <div class="panel" id="server-peers-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════
+         MODE 2: CLIENT
+         ═══════════════════════════════════════════════ -->
+    <section class="view view-client hidden" id="view-client">
+      <div class="client-bar">
+        <div class="section-title">
+          <span data-i18n="cli_peers_title">已配對裝置</span>
+          <span class="count-pill" id="cli-peer-count">0</span>
+        </div>
+        <button class="btn-primary client-pair-btn" id="btn-open-join" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          <span data-i18n="btn_open_join">輸入短碼配對裝置</span>
+        </button>
+      </div>
+
+      <div class="device-stack" id="client-devices-list"></div>
+    </section>
+  </main>
+
+  <!-- ═══════════════════════════════════════════════
+       MODAL 1: HOST PAIRING SHORT CODE
+       ═══════════════════════════════════════════════ -->
+  <div class="modal-backdrop hidden" id="modal-host-pair">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="host-pair-title">
+      <div class="modal-head">
+        <span class="modal-title" id="host-pair-title" data-i18n="host_pair_title">配對短碼</span>
+        <button class="del-btn" id="btn-close-host-pair" data-i18n-aria="modal_close" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="code-screen" id="host-pair-copy" data-i18n-title="host_pair_copy_title" title="點擊複製短碼">
+          <div class="code-value" id="host-pair-code" data-i18n="host_pair_generating">產生中…</div>
+          <div class="code-hint" data-i18n="host_pair_hint">點擊短碼複製，在另一台裝置輸入即可配對</div>
+        </div>
+        <div class="qr-frame hidden" id="host-pair-qr"></div>
+        <div class="pair-status-line" id="host-pair-status">
+          <span class="led amber"></span>
+          <span data-i18n="host_pair_requesting">正在取得配對短碼…</span>
+        </div>
+        <div class="panel settings-card pair-rc-notice hidden" id="host-pair-rc-row">
+          <div class="switch-row">
+            <div class="row-info">
+              <div class="row-title" data-i18n="host_pair_rc_title">自動授予遠端操控權限</div>
+              <div class="row-sub warn-text" id="host-pair-rc-sub" data-i18n="host_pair_rc_sub_on">⚠ 配對後對方可執行指令與存取檔案</div>
+            </div>
+            <label class="switch switch-warn" data-i18n-aria="host_pair_rc_title" aria-label="自動授予遠端操控權限">
+              <input type="checkbox" id="sw-pair-grant-rc" checked />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="btn-copy-code" data-i18n="btn_copy_code">複製短碼</button>
+          <button class="btn-secondary" id="btn-cancel-pair" data-i18n="btn_cancel_pair">取消</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODAL 2: JOIN PAIRING SHORT CODE
+       ═══════════════════════════════════════════════ -->
+  <div class="modal-backdrop hidden" id="modal-join-pair">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="join-pair-title">
+      <div class="modal-head">
+        <span class="modal-title" id="join-pair-title" data-i18n="join_pair_title">輸入短碼配對</span>
+        <button class="del-btn" id="btn-close-join-pair" data-i18n-aria="modal_close" aria-label="關閉">×</button>
+      </div>
+      <form class="modal-body" id="form-join-pair">
+        <div class="field-group">
+          <label class="field-label" for="inp-join-code" data-i18n="join_code_label">配對短碼</label>
+          <input class="code-input" id="inp-join-code" placeholder="12-483920" autocomplete="off" spellcheck="false" required />
+          <div class="field-hint" data-i18n="join_code_hint">輸入另一台裝置顯示的短碼，如 12-483920</div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="inp-join-alias" data-i18n="join_alias_label">備註名稱（選填）</label>
+          <input class="field" id="inp-join-alias" data-i18n-placeholder="join_alias_ph" placeholder="例如 家裡電腦、公司 NAS" autocomplete="off" />
+        </div>
+        <button type="submit" class="btn-primary" id="btn-submit-join" data-i18n="btn_submit_join">開始配對</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODAL 3: SETTINGS
+       ═══════════════════════════════════════════════ -->
+  <div class="modal-backdrop hidden" id="modal-settings">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-head">
+        <span class="modal-title" id="settings-title" data-i18n="settings_title">設定</span>
+        <button class="del-btn" id="btn-close-settings" data-i18n-aria="modal_close" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body" id="form-settings">
+        <div class="field-group">
+          <span class="field-label" data-i18n="set_lang_label">介面語言</span>
+          <div class="lang-picker" id="set-lang-picker" data-active-idx="0" role="group" data-i18n-aria="set_lang_label" aria-label="介面語言">
+            <button type="button" class="lang-opt" data-lang="zh-TW">繁體中文</button>
+            <button type="button" class="lang-opt" data-lang="zh-CN">简体中文</button>
+            <button type="button" class="lang-opt" data-lang="en">English</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="set-device-name" data-i18n="set_device_name">本機名稱</label>
+          <input class="field" id="set-device-name" />
+        </div>
+
+        <div class="panel settings-card" id="set-autostart-panel">
+          <div class="switch-row">
+            <div class="row-info">
+              <div class="row-title" data-i18n="autostart_title">開機自動啟動</div>
+              <div class="row-sub" id="set-autostart-sub" data-i18n="autostart_sub">登入時縮至系統匣背景執行</div>
+            </div>
+            <label class="switch" data-i18n-aria="autostart_title" aria-label="開機自動啟動">
+              <input type="checkbox" id="set-autostart" />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel settings-card hidden" id="set-wakelock-panel">
+          <div class="switch-row">
+            <div class="row-info">
+              <div class="row-title" data-i18n="wakelock_title">鎖屏保持連線</div>
+              <div class="row-sub" data-i18n="wakelock_sub">避免休眠中斷連線（較耗電）</div>
+            </div>
+            <label class="switch" data-i18n-aria="wakelock_title" aria-label="鎖屏保持連線">
+              <input type="checkbox" id="set-wakelock" />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel settings-card hidden" id="set-battery-panel">
+          <div class="switch-row">
+            <div class="row-info">
+              <div class="row-title" data-i18n="battery_title">不受電池限制</div>
+              <div class="row-sub" id="set-battery-sub" data-i18n="battery_sub_needed">關閉電池最佳化，避免鎖屏斷線</div>
+            </div>
+            <button type="button" class="btn-inline-action" id="btn-battery-opt" data-i18n="battery_btn_allow">前往設定</button>
+          </div>
+        </div>
+
+        <div class="panel settings-card hidden" id="set-storage-panel">
+          <div class="switch-row">
+            <div class="row-info">
+              <div class="row-title" data-i18n="storage_title">允許存取手機檔案</div>
+              <div class="row-sub" id="set-storage-sub" data-i18n="storage_sub_needed">授權後可讓遠端 / AI 讀寫共用空間（/sdcard）</div>
+            </div>
+            <button type="button" class="btn-inline-action" id="btn-storage-perm" data-i18n="storage_btn_allow">前往授權</button>
+          </div>
+        </div>
+
+        <div class="panel settings-card applock-panel" id="set-applock-panel">
+          <div class="switch-row">
+            <div class="row-info">
+              <div class="row-title-line">
+                <span class="row-title" data-i18n="applock_title">啟動密碼鎖</span>
+                <span class="status-badge accent hidden" id="applock-badge" data-i18n="applock_badge_on">已啟用</span>
+              </div>
+              <div class="row-sub" id="applock-sub" data-i18n="applock_sub_off">開啟 APP 時需輸入數字密碼（背景服務照常執行）</div>
+            </div>
+            <button type="button" class="btn-inline-action" id="btn-applock-setup" data-i18n="applock_btn_set">設定密碼</button>
+          </div>
+
+          <div class="applock-actions hidden" id="applock-actions">
+            <button type="button" class="applock-action-btn" id="btn-applock-change" data-i18n="applock_btn_change">變更密碼</button>
+            <button type="button" class="applock-action-btn danger" id="btn-applock-disable" data-i18n="applock_btn_disable">停用密碼</button>
+            <button type="button" class="applock-action-btn" id="btn-applock-locknow" data-i18n="applock_btn_locknow">立即鎖定</button>
+          </div>
+
+          <div class="applock-editor hidden" id="applock-editor">
+            <div class="field-group hidden" id="applock-cur-group">
+              <label class="field-label" for="applock-cur-pin" data-i18n="applock_cur_label">目前密碼</label>
+              <input class="field mono pin-input" id="applock-cur-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="current-password" data-i18n-placeholder="applock_pin_ph" placeholder="請輸入 4–12 位數字" />
+            </div>
+            <div class="field-group hidden" id="applock-new-group">
+              <label class="field-label" for="applock-new-pin" data-i18n="applock_new_label">新數字密碼（4–12 位）</label>
+              <input class="field mono pin-input" id="applock-new-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="new-password" data-i18n-placeholder="applock_pin_ph" placeholder="請輸入 4–12 位數字" />
+            </div>
+            <div class="field-group hidden" id="applock-confirm-group">
+              <label class="field-label" for="applock-confirm-pin" data-i18n="applock_confirm_label">再次輸入確認</label>
+              <input class="field mono pin-input" id="applock-confirm-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="new-password" data-i18n-placeholder="applock_confirm_ph" placeholder="再輸入一次相同數字" />
+            </div>
+            <div class="applock-error hidden" id="applock-error" role="alert"></div>
+            <div class="applock-editor-btns">
+              <button type="button" class="btn-secondary" id="btn-applock-cancel" data-i18n="btn_cancel">取消</button>
+              <button type="button" class="btn-primary" id="btn-applock-submit" style="height: 38px; font-size: 13px;" data-i18n="applock_btn_save">儲存密碼</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group" id="set-socks-group">
+          <label class="field-label" for="set-socks-addr" data-i18n="set_socks_addr">本機 SOCKS5 代理位址</label>
+          <input class="field mono" id="set-socks-addr" placeholder="127.0.0.1:1080" />
+        </div>
+
+        <div class="panel settings-card" id="set-remote-dns-panel">
+          <div class="switch-row">
+            <div class="row-info">
+              <div class="row-title" data-i18n="set_remote_dns_title">遠端解析 DNS</div>
+              <div class="row-sub" data-i18n="set_remote_dns_sub">避免本機 DNS 洩漏</div>
+            </div>
+            <label class="switch" data-i18n-aria="set_remote_dns_title" aria-label="遠端解析 DNS">
+              <input type="checkbox" id="set-remote-dns" />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Port Access & Shortcuts (moved from Server home into Settings) -->
+        <details class="disclosure" id="srv-ports-disclosure">
+          <summary class="ports-summary">
+            <span class="ports-summary-left">
+              <span data-i18n="ports_summary_title">連接埠權限</span>
+              <span class="status-badge accent" id="ports-mode-badge" data-i18n="ports_badge_all">全部開放</span>
+            </span>
+          </summary>
+          <div class="ports-body">
+            <div class="switch-row" style="padding: 12px 14px;">
+              <div class="row-info">
+                <div class="row-title" style="font-size: 13px;" data-i18n="srv_all_ports_title">開放所有本機連接埠</div>
+                <div class="row-sub" data-i18n="srv_all_ports_sub">關閉後僅允許下方清單的連接埠</div>
+              </div>
+              <label class="switch" data-i18n-aria="srv_all_ports_title" aria-label="開放所有本機連接埠">
+                <input type="checkbox" id="sw-all-ports" checked />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+
+            <div class="ports-list-head">
+              <span class="ports-list-title">
+                <span data-i18n="svc_list_label">常用捷徑 / 白名單</span>
+                <span class="count-pill" id="svc-count">0</span>
+              </span>
+              <button type="button" class="text-btn accent" id="btn-toggle-add-svc" data-i18n="btn_add">+ 新增</button>
+            </div>
+
+            <form class="inline-form hidden" id="form-add-svc">
+              <div class="preset-bar">
+                <button type="button" class="preset-chip" data-preset="windows-rdp|3389|127.0.0.1:3389">RDP 3389</button>
+                <button type="button" class="preset-chip" data-preset="ssh|22|127.0.0.1:22">SSH 22</button>
+                <button type="button" class="preset-chip" data-preset="http|8080|127.0.0.1:8080">HTTP 8080</button>
+                <button type="button" class="preset-chip" data-preset="smb|445|127.0.0.1:445">SMB 445</button>
+              </div>
+              <div class="form-grid">
+                <input class="field" id="inp-svc-name" data-i18n-placeholder="svc_name_ph" placeholder="名稱（如 rdp）" required />
+                <input class="field mono" id="inp-svc-port" type="number" min="1" max="65535" data-i18n-placeholder="svc_port_ph" placeholder="埠號" required />
+              </div>
+              <div class="form-row">
+                <input class="field mono" id="inp-svc-target" data-i18n-placeholder="svc_target_ph" placeholder="目標（選填，預設本機同埠）" />
+                <button type="submit" class="btn-inline" data-i18n="btn_add_submit">加入</button>
+              </div>
+            </form>
+
+            <div id="server-services-list"></div>
+          </div>
+        </details>
+
+        <details class="disclosure">
+          <summary data-i18n="set_advanced_summary">中繼節點與 AI（MCP）</summary>
+          <div class="disclosure-body">
+            <div class="panel settings-card">
+              <div class="switch-row" style="padding: 10px 12px;">
+                <div class="row-info">
+                  <div class="row-title" style="font-size: 13px;" data-i18n="srv_force_derp_title">強制走中繼</div>
+                  <div class="row-sub" data-i18n="srv_force_derp_sub">停用直連，僅經 DERP</div>
+                </div>
+                <label class="switch" data-i18n-aria="srv_force_derp_title" aria-label="強制走中繼">
+                  <input type="checkbox" id="set-force-derp" />
+                  <span class="switch-track"><span class="switch-thumb"></span></span>
+                </label>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="set-custom-derp" data-i18n="set_custom_derp_label">自架 DERP 節點（選填）</label>
+              <input class="field mono" id="set-custom-derp" data-i18n-placeholder="set_custom_derp_ph" placeholder="derp.example.com:443 或 1.2.3.4:12345" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="set-custom-derp-stun" data-i18n="set_custom_derp_stun_label">STUN UDP 埠（選填）</label>
+              <input class="field mono" id="set-custom-derp-stun" type="number" min="-1" max="65535" data-i18n-placeholder="set_custom_derp_stun_ph" placeholder="預設 3478，填 -1 停用" />
+            </div>
+            <div class="panel settings-card">
+              <div class="switch-row" style="padding: 10px 12px;">
+                <div class="row-info">
+                  <div class="row-title" style="font-size: 13px;" data-i18n="set_custom_derp_insecure_title">允許自簽憑證</div>
+                  <div class="row-sub" data-i18n="set_custom_derp_insecure_sub">自架 IP 節點專用，配對自動同步</div>
+                </div>
+                <label class="switch" data-i18n-aria="set_custom_derp_insecure_title" aria-label="允許自簽憑證">
+                  <input type="checkbox" id="set-custom-derp-insecure" />
+                  <span class="switch-track"><span class="switch-thumb"></span></span>
+                </label>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="set-rendezvous" data-i18n="set_rendezvous_label">配對中繼網址（選填）</label>
+              <input class="field mono" id="set-rendezvous" data-i18n-placeholder="set_rendezvous_ph" placeholder="留空使用預設中繼" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="set-derp" data-i18n="set_derp_label">自訂 DERP Map 網址（選填）</label>
+              <input class="field mono" id="set-derp" data-i18n-placeholder="set_derp_ph" placeholder="留空使用預設節點" />
+            </div>
+            <div class="field-group">
+              <span class="field-label" data-i18n="set_mcp_label">AI 助理（MCP）指令（點擊複製）</span>
+              <code class="readout copyable js-copy" data-copy="tailcat-easy mcp" data-i18n-title="set_mcp_copy_title" title="點擊複製 MCP 啟動指令">tailcat-easy mcp</code>
+            </div>
+            <div class="field-group">
+              <span class="field-label" data-i18n="set_node_pub_label">節點公鑰</span>
+              <code class="readout" id="set-node-pub">—</code>
+            </div>
+            <div class="field-group">
+              <span class="field-label" data-i18n="set_cfg_path_label">設定檔位置</span>
+              <code class="readout" id="set-cfg-path">—</code>
+            </div>
+          </div>
+        </details>
+
+        <details class="disclosure">
+          <summary data-i18n="set_logs_summary">運作紀錄</summary>
+          <div class="disclosure-body">
+            <div class="log-box" id="settings-logs" data-i18n="logs_empty">尚無紀錄</div>
+          </div>
+        </details>
+
+        <button type="button" class="btn-danger" id="btn-quit-app" data-i18n="btn_quit_app">完全結束 Easy Tailcat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODAL 4: OPT-IN REMOTE CONTROL WARNING CONFIRM
+       ═══════════════════════════════════════════════ -->
+  <div class="modal-backdrop hidden" id="modal-confirm-remote-control">
+    <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="rc-confirm-title">
+      <div class="modal-head">
+        <span class="modal-title" id="rc-confirm-title" data-i18n="rc_confirm_master_title">⚠ 確認開啟「遠端操控」？</span>
+        <button class="del-btn" id="btn-close-rc-confirm" data-i18n-aria="modal_close" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="warn-callout">
+          <div class="warn-callout-lead" id="rc-confirm-lead" data-i18n="rc_confirm_master_lead">開啟後，獲授權的控制端（含 AI 助理）可對這台裝置執行：</div>
+          <ul class="warn-list">
+            <li><strong data-i18n="rc_confirm_li_exec_strong">執行系統指令</strong><span data-i18n="rc_confirm_li_exec_rest">（Shell / PowerShell）</span></li>
+            <li><strong data-i18n="rc_confirm_li_fs_strong">讀取、修改與建立本機檔案</strong></li>
+            <li><strong data-i18n="rc_confirm_li_sys_strong">查詢裝置狀態與目錄內容</strong></li>
+          </ul>
+        </div>
+        <div class="warn-footnote" id="rc-confirm-note" data-i18n="rc_confirm_master_note">
+          開啟時配對的新裝置會自動取得操控權限；既有裝置可在下方個別點選「操控」。所有操作皆寫入「設定 → 運作紀錄」，隨時可一鍵關閉。
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="btn-cancel-rc-confirm" data-i18n="btn_cancel">取消</button>
+          <button type="button" class="btn-warn" id="btn-accept-rc-confirm" data-i18n="rc_confirm_master_btn">了解風險並開啟</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODAL 5: ACTION CONFIRM DIALOG
+       ═══════════════════════════════════════════════ -->
+  <div class="modal-backdrop modal-backdrop-top hidden" id="modal-confirm-action">
+    <div class="modal modal-confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-action-title" aria-describedby="confirm-action-msg">
+      <div class="modal-head">
+        <span class="modal-title" id="confirm-action-title">確認操作</span>
+        <button type="button" class="del-btn" id="btn-close-confirm-action" data-i18n-aria="modal_close" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-msg" id="confirm-action-msg"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="btn-cancel-confirm-action" data-i18n="btn_cancel">取消</button>
+          <button type="button" class="btn-danger-solid" id="btn-accept-confirm-action">確定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/i18n.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

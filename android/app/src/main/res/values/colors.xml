@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_dark">#111111</color>
+    <color name="surface_dark">#1A1A1A</color>
+    <color name="tiffany_primary">#228E8A</color>
+    <color name="tiffany_light">#64CCC7</color>
+    <color name="text_primary">#F5F5F5</color>
+    <color name="text_secondary">#A3A3A3</color>
+</resources>

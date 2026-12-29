@@ -1,0 +1,52 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in Easy Tailcat
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the problem clearly and what you expected to happen.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options:
+        - Windows (GUI / WebView2)
+        - Windows (CLI)
+        - macOS
+        - Linux (GUI / CLI / systemd)
+        - Docker (NAS / VPS)
+        - Android APK
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Easy Tailcat Version
+      placeholder: e.g. v0.3.0 (or output of `tailcat-easy version`)
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Start Server Mode on ...
+        2. Pair from ...
+        3. Click / run ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or Screenshots
+      description: Paste relevant logs from Settings → Activity Log or CLI output (redact sensitive paths or tokens).
+      render: text

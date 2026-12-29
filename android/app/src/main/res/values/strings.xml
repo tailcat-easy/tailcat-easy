@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Easy Tailcat</string>
+    <string name="notif_channel_name">Easy Tailcat Engine</string>
+    <string name="notif_channel_desc">Keeps Easy Tailcat peer-to-peer tunnels and remote access running in the background.</string>
+    <string name="notif_title">Easy Tailcat is running</string>
+    <string name="notif_body_running">Tap to open Easy Tailcat</string>
+    <string name="notif_body_exit_vpn">Exit VPN active via %1$s</string>
+    <string name="notif_action_open">Open</string>
+    <string name="notif_action_stop">Stop</string>
+    <string name="loading_engine">Starting Easy Tailcat…</string>
+    <string name="error_retry">Retry</string>
+    <string name="vpn_permission_denied">VPN permission was cancelled</string>
+    <string name="vpn_start_failed">Failed to start Exit VPN: %1$s</string>
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_cancel">Cancel</string>
+</resources>

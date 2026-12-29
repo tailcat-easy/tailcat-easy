@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Easy Tailcat</string>
+    <string name="notif_channel_name">Easy Tailcat 背景引擎</string>
+    <string name="notif_channel_desc">維持 Easy Tailcat 點對點通道與遠端連線在背景運作。</string>
+    <string name="notif_title">Easy Tailcat 執行中</string>
+    <string name="notif_body_running">點一下開啟控制面板</string>
+    <string name="notif_body_exit_vpn">正透過 %1$s 上網（Exit VPN）</string>
+    <string name="notif_action_open">開啟</string>
+    <string name="notif_action_stop">停止</string>
+    <string name="loading_engine">正在啟動 Easy Tailcat…</string>
+    <string name="error_retry">重試</string>
+    <string name="vpn_permission_denied">已取消 VPN 權限授權</string>
+    <string name="vpn_start_failed">無法啟動 Exit VPN：%1$s</string>
+    <string name="dialog_ok">確定</string>
+    <string name="dialog_cancel">取消</string>
+</resources>

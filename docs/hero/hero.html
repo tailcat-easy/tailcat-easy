@@ -1,0 +1,366 @@
+<!doctype html>
+<!--
+  Easy Tailcat README hero banner.
+  Rendered to docs/hero-<lang>.png by docs/hero/render.py (1240x680 @2x).
+  Open with ?lang=zh-TW | zh-CN | en to preview a locale.
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  :root {
+    --bg: #050505;
+    --card: #121212;
+    --card-2: #161616;
+    --line: rgba(255, 255, 255, 0.07);
+    --text: #f5f5f5;
+    --sec: #a3a3a3;
+    --muted: #737373;
+    --teal: #2ba09b;
+    --teal-light: #64ccc7;
+    --amber: #f6a23c;
+    --coral: #ec5a6e;
+    --green: #4dc48d;
+    --pink: #e8457a;
+    --sans: "Inter", "Noto Sans CJK TC", "Noto Sans TC", sans-serif;
+    --mono: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  }
+  html[lang="zh-Hans"] { --sans: "Inter", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }
+  html[lang="en"] { --sans: "Inter", "Noto Sans CJK TC", sans-serif; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; }
+  body {
+    width: 1240px; height: 680px;
+    font-family: var(--sans);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  .canvas {
+    width: 1240px; height: 680px;
+    padding: 18px;
+    border-radius: 30px;
+    background: var(--bg);
+    display: grid;
+    grid-template-columns: 292px minmax(0, 1fr) 292px;
+    gap: 16px;
+  }
+  .col { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  .card {
+    position: relative;
+    border-radius: 22px;
+    background: linear-gradient(180deg, var(--card-2), var(--card));
+    border: 1px solid var(--line);
+    padding: 24px 26px;
+    overflow: hidden;
+  }
+
+  /* ---------- Left column: two ways to use ---------- */
+  .use { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; border: none; }
+  .use.manual { background: linear-gradient(140deg, #f7a53b 0%, #ee6a5a 55%, #e04f78 100%); }
+  .use.ai { background: linear-gradient(140deg, #26a8a0 0%, #2a7fc0 60%, #3a55d4 100%); }
+  .use::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(120% 80% at 100% 0%, rgba(255,255,255,0.20), transparent 55%);
+    pointer-events: none;
+  }
+  .use .ico {
+    position: absolute; top: 22px; left: 26px;
+    width: 40px; height: 40px; color: #fff; opacity: 0.95;
+  }
+  .use .ico.term { font-family: var(--mono); font-weight: 700; font-size: 30px; line-height: 40px; letter-spacing: -2px; }
+  .use .kicker {
+    position: absolute; top: 28px; right: 24px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 5px 10px; border-radius: 999px;
+    background: rgba(0,0,0,0.18); color: rgba(255,255,255,0.92);
+  }
+  .use h3 { font-size: 34px; line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; }
+  .use p { margin-top: 8px; font-size: 15.5px; line-height: 1.45; color: rgba(255,255,255,0.9); font-weight: 500; }
+
+  .pair { height: 176px; display: flex; flex-direction: column; justify-content: center; }
+  .pair .label { font-size: 16px; font-weight: 700; color: #d4d4d4; }
+  .pair .code {
+    margin-top: 6px; font-size: 44px; line-height: 1.05; font-weight: 800;
+    letter-spacing: -0.02em; color: var(--amber); white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .pair .sub { margin-top: 8px; font-size: 14px; color: var(--sec); }
+
+  /* ---------- Center column ---------- */
+  .hero { flex: 1; text-align: center; padding: 34px 18px 22px; }
+  .hero::before {
+    content: ""; position: absolute; left: 50%; top: 58%;
+    width: 420px; height: 300px; transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgba(43,160,155,0.22), transparent);
+    pointer-events: none;
+  }
+  .brand { font-size: 46px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+  .brand .dot { color: var(--teal-light); }
+  .tagline { margin-top: 10px; font-size: 25px; font-weight: 700; color: #e5e5e5; letter-spacing: 0.01em; }
+  html[lang="en"] .tagline { font-size: 22px; }
+  .tagline em { font-style: normal; }
+  .tagline .m { color: var(--amber); }
+  .tagline .a { color: var(--teal-light); }
+
+  .diagram { position: relative; height: 210px; margin-top: 18px; }
+  .diagram svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .node {
+    position: absolute; width: 166px; height: 58px; white-space: nowrap;
+    border-radius: 14px; border: 1px solid rgba(255,255,255,0.10);
+    background: rgba(24,24,24,0.92);
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+    padding: 0 10px 0 34px; text-align: left;
+  }
+  .node::before {
+    content: ""; position: absolute; left: 15px; top: 50%;
+    width: 9px; height: 9px; border-radius: 50%; transform: translateY(-50%);
+    background: var(--c, var(--teal-light));
+    box-shadow: 0 0 10px var(--c, var(--teal-light));
+  }
+  .node b { font-size: 15.5px; font-weight: 700; color: #f0f0f0; line-height: 1.2; }
+  .node span { font-size: 12.5px; color: var(--sec); margin-top: 2px; letter-spacing: 0.02em; }
+  .node.l1 { left: 4px; top: 30px; --c: var(--amber); border-color: rgba(246,162,60,0.35); }
+  .node.l2 { left: 4px; top: 122px; --c: var(--teal-light); border-color: rgba(100,204,199,0.35); }
+  .node.r1 { right: 4px; top: 30px; --c: #f0a24a; }
+  .node.r2 { right: 4px; top: 122px; --c: var(--green); }
+  .node.r1, .node.r2 { padding-left: 34px; }
+  .icon {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 148px; height: 148px;
+    display: grid; place-items: center;
+  }
+  .icon img {
+    width: 148px; height: 148px; object-fit: contain;
+    filter: drop-shadow(0 14px 34px rgba(43,160,155,0.45)) drop-shadow(0 0 2px rgba(0,0,0,0.6));
+  }
+
+  .chips { height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 14px 20px; }
+  .chip-row { display: flex; gap: 7px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 600; color: #e5e5e5;
+    padding: 5px 12px; border-radius: 999px;
+    background: #1b1b1b; border: 1px solid rgba(255,255,255,0.08);
+  }
+  .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); display: inline-block; }
+  .chips .cap { font-size: 13.5px; color: var(--sec); }
+
+  .bottom { height: 150px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .net, .oss { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .net h4 { font-size: 32px; font-weight: 800; color: var(--green); letter-spacing: -0.01em; }
+  .net p { margin-top: 8px; font-size: 14px; color: var(--sec); }
+  .oss { background: linear-gradient(140deg, #f2606f, #e23f82); border: none; }
+  .oss h4 { font-size: 32px; font-weight: 800; color: #fff; }
+  .oss p { margin-top: 8px; font-size: 15px; font-weight: 700; color: rgba(255,255,255,0.92); }
+  html[lang="en"] .net h4, html[lang="en"] .oss h4 { font-size: 27px; }
+
+  /* ---------- Right column ---------- */
+  .noacct { height: 160px; display: flex; flex-direction: column; justify-content: center; }
+  .noacct h3 { font-size: 38px; font-weight: 800; color: #ff5470; letter-spacing: -0.01em; line-height: 1.1; }
+  html[lang="en"] .noacct h3 { font-size: 34px; }
+  .noacct p { margin-top: 10px; font-size: 15px; color: var(--sec); }
+
+  .spec { flex: 1; padding: 26px 24px 18px; display: flex; flex-direction: column; }
+  .spec h3 { font-size: 27px; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; }
+  html[lang="en"] .spec h3 { font-size: 24px; }
+  .rows { margin-top: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(255,255,255,0.05); }
+  .row:first-child { border-top: none; }
+  .row .k { font-size: 13.5px; color: var(--muted); white-space: nowrap; }
+  .row .v { font-size: 14.5px; font-weight: 700; color: #ededed; text-align: right; white-space: nowrap; }
+  .row.hl-m .v { color: #ffc17a; }
+  .row.hl-a .v { color: #8fe0db; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <!-- Left -->
+  <div class="col">
+    <div class="card use manual">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13" rx="2.2"/><path d="M8 20.5h8M12 16.5v4"/></svg>
+      <span class="kicker" data-i18n="manual_kicker"></span>
+      <h3 data-i18n="manual_title"></h3>
+      <p data-i18n="manual_sub"></p>
+    </div>
+    <div class="card use ai">
+      <div class="ico term">&gt;_</div>
+      <span class="kicker" data-i18n="ai_kicker"></span>
+      <h3 data-i18n="ai_title"></h3>
+      <p data-i18n="ai_sub"></p>
+    </div>
+    <div class="card pair">
+      <div class="label" data-i18n="pair_label"></div>
+      <div class="code">12-483920</div>
+      <div class="sub" data-i18n="pair_sub"></div>
+    </div>
+  </div>
+
+  <!-- Center -->
+  <div class="col">
+    <div class="card hero">
+      <div class="brand">Easy Tailcat<span class="dot">.</span></div>
+      <div class="tagline" data-i18n-html="tagline"></div>
+      <div class="diagram">
+        <svg id="links"></svg>
+        <div class="node l1"><b data-i18n="node_you"></b><span data-i18n="node_you_sub"></span></div>
+        <div class="node l2"><b data-i18n="node_ai"></b><span>CLI · MCP</span></div>
+        <div class="icon"><img src="../icon.png" alt="" /></div>
+        <div class="node r1"><b>Windows / Mac</b><span data-i18n="node_pc_sub"></span></div>
+        <div class="node r2"><b>Android / Linux</b><span data-i18n="node_dev_sub"></span></div>
+      </div>
+    </div>
+    <div class="card chips">
+      <div class="chip-row">
+        <span class="chip"><i style="--c:#4aa3ff"></i>Windows</span>
+        <span class="chip"><i style="--c:#b083ff"></i>macOS</span>
+        <span class="chip"><i style="--c:#f0a24a"></i>Linux</span>
+        <span class="chip"><i style="--c:#4dc48d"></i>Android</span>
+        <span class="chip"><i style="--c:#64ccc7"></i>CLI</span>
+        <span class="chip"><i style="--c:#ff5c9a"></i>MCP</span>
+      </div>
+      <div class="cap" data-i18n="chips_cap"></div>
+    </div>
+    <div class="bottom">
+      <div class="card net"><h4 data-i18n="net_title"></h4><p data-i18n="net_sub"></p></div>
+      <div class="card oss"><h4 data-i18n="oss_title"></h4><p>BSD 3-Clause</p></div>
+    </div>
+  </div>
+
+  <!-- Right -->
+  <div class="col">
+    <div class="card noacct">
+      <h3 data-i18n="noacct_title"></h3>
+      <p data-i18n="noacct_sub"></p>
+    </div>
+    <div class="card spec">
+      <h3 data-i18n-html="spec_title"></h3>
+      <div class="rows" id="rows"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const I18N = {
+  "zh-TW": {
+    htmlLang: "zh-Hant",
+    tagline: '短碼配對裝置，<em class="m">自己連</em>或<em class="a">交給 AI</em>',
+    manual_kicker: "手動", manual_title: "自己用",
+    manual_sub: "遠端桌面、NAS、上網出口<br>點一下開關就連上",
+    ai_kicker: "自動", ai_title: "交給 AI",
+    ai_sub: "清檔案、裝 APK、修服務<br>一句話搞定",
+    pair_label: "短碼一秒配對", pair_sub: "Magic Wormhole 端對端加密",
+    node_you: "你自己", node_you_sub: "GUI · CLI",
+    node_ai: "AI 助理",
+    node_pc_sub: "電腦", node_dev_sub: "手機 · NAS · VPS",
+    chips_cap: "跨平台單一執行檔 + 原生 Android App",
+    net_title: "直連 + 中繼", net_sub: "穿透 NAT，支援自架 DERP",
+    oss_title: "開源免費",
+    noacct_title: "免帳號登入", noacct_sub: "不須註冊、免登入伺服器",
+    spec_title: "專為你的裝置<br>隨時待命",
+    rows: [
+      ["加密通道", "WireGuard® E2EE"],
+      ["配對方式", "短碼 / QR Code"],
+      ["自己用", "遠端桌面、NAS、SSH", "m"],
+      ["AI 操作", "指令、檔案、ADB", "a"],
+      ["上網出口", "SOCKS5 / 全機 VPN"],
+      ["雙模式", "被控端 / 控制端"],
+      ["安全防護", "純數字啟動密碼鎖"],
+      ["開機自啟", "Win · Linux · Android"],
+    ],
+  },
+  "zh-CN": {
+    htmlLang: "zh-Hans",
+    tagline: '短码配对设备，<em class="m">自己连</em>或<em class="a">交给 AI</em>',
+    manual_kicker: "手动", manual_title: "自己用",
+    manual_sub: "远程桌面、NAS、上网出口<br>点一下开关就连上",
+    ai_kicker: "自动", ai_title: "交给 AI",
+    ai_sub: "清文件、装 APK、修服务<br>一句话搞定",
+    pair_label: "短码一秒配对", pair_sub: "Magic Wormhole 端到端加密",
+    node_you: "你自己", node_you_sub: "GUI · CLI",
+    node_ai: "AI 助理",
+    node_pc_sub: "电脑", node_dev_sub: "手机 · NAS · VPS",
+    chips_cap: "跨平台单一可执行文件 + 原生 Android App",
+    net_title: "直连 + 中继", net_sub: "穿透 NAT，支持自建 DERP",
+    oss_title: "开源免费",
+    noacct_title: "免账号登录", noacct_sub: "无需注册、无需登录服务器",
+    spec_title: "专为你的设备<br>随时待命",
+    rows: [
+      ["加密通道", "WireGuard® E2EE"],
+      ["配对方式", "短码 / 二维码"],
+      ["自己用", "远程桌面、NAS、SSH", "m"],
+      ["AI 操作", "命令、文件、ADB", "a"],
+      ["上网出口", "SOCKS5 / 全局 VPN"],
+      ["双模式", "被控端 / 控制端"],
+      ["安全防护", "纯数字启动密码锁"],
+      ["开机自启", "Win · Linux · Android"],
+    ],
+  },
+  "en": {
+    htmlLang: "en",
+    tagline: 'Pair once. <em class="m">Connect yourself</em>, or <em class="a">let AI do it</em>.',
+    manual_kicker: "Manual", manual_title: "Use it yourself",
+    manual_sub: "RDP, NAS, exit node.<br>Flip a switch to connect.",
+    ai_kicker: "Agent", ai_title: "Hand it to AI",
+    ai_sub: "Clean up files, install APKs,<br>fix services. Just ask.",
+    pair_label: "Pair in a second", pair_sub: "Magic Wormhole, E2E encrypted",
+    node_you: "You", node_you_sub: "GUI · CLI",
+    node_ai: "AI agent",
+    node_pc_sub: "Computers", node_dev_sub: "Phone · NAS · VPS",
+    chips_cap: "One cross-platform binary + native Android app",
+    net_title: "Direct + Relay", net_sub: "NAT traversal, self-hosted DERP",
+    oss_title: "Free & Open",
+    noacct_title: "No account", noacct_sub: "No sign-up, no login server",
+    spec_title: "Your devices,<br>always ready.",
+    rows: [
+      ["Encryption", "WireGuard® E2EE"],
+      ["Pairing", "Short code / QR"],
+      ["Manual use", "RDP, NAS, SSH", "m"],
+      ["AI actions", "Commands, files, ADB", "a"],
+      ["Exit node", "SOCKS5 / full VPN"],
+      ["Modes", "Server / Client"],
+      ["App lock", "Numeric PIN"],
+      ["Auto-start", "Win · Linux · Android"],
+    ],
+  },
+};
+
+const lang = new URLSearchParams(location.search).get("lang") || "zh-TW";
+const t = I18N[lang] || I18N["zh-TW"];
+document.documentElement.lang = t.htmlLang;
+document.querySelectorAll("[data-i18n]").forEach((el) => { el.innerHTML = t[el.dataset.i18n]; });
+document.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = t[el.dataset.i18nHtml]; });
+document.getElementById("rows").innerHTML = t.rows
+  .map(([k, v, hl]) => `<div class="row${hl ? " hl-" + hl : ""}"><span class="k">${k}</span><span class="v">${v}</span></div>`)
+  .join("");
+
+// Draw dashed connectors from each node to the icon using real layout boxes.
+function drawLinks() {
+  const box = document.querySelector(".diagram").getBoundingClientRect();
+  const ic = document.querySelector(".icon").getBoundingClientRect();
+  const svg = document.getElementById("links");
+  svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+  const rel = (r) => ({ l: r.left - box.left, r: r.right - box.left, cy: r.top - box.top + r.height / 2 });
+  const I = rel(ic);
+  const icy = I.cy;
+  const links = [
+    [".node.l1", "#f6a23c", "left", -14],
+    [".node.l2", "#64ccc7", "left", 14],
+    [".node.r1", "#f0a24a", "right", -14],
+    [".node.r2", "#4dc48d", "right", 14],
+  ];
+  svg.innerHTML = links.map(([sel, color, side, dy]) => {
+    const n = rel(document.querySelector(sel).getBoundingClientRect());
+    const x1 = side === "left" ? n.r : n.l;
+    const x2 = side === "left" ? I.l + 6 : I.r - 6;
+    const y1 = n.cy, y2 = icy + dy;
+    const mx = (x1 + x2) / 2;
+    return `<path d="M${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" stroke="${color}" stroke-opacity=".85" stroke-width="2.2" stroke-dasharray="5 6" stroke-linecap="round" fill="none"/>`;
+  }).join("");
+}
+document.fonts.ready.then(drawLinks);
+drawLinks();
+</script>
+</body>
+</html>

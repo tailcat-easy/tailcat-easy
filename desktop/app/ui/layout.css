@@ -1,0 +1,105 @@
+/* ── Optical Cap-Height Centering for Pills, Badges & Compact Controls ── */
+
+@supports (text-box-trim: trim-both) {
+  .count-pill {
+    display: inline-block;
+    padding: 4.5px 7px;
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
+
+  .platform-tag {
+    display: inline-block;
+    padding: 5px 8px;
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
+
+  .cap-tag {
+    display: inline-block;
+    padding: 5px 7px;
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 5px 8px;
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
+
+  .pill-toggle,
+  .ping-pill {
+    display: inline-block;
+    min-height: 0;
+    padding: 7px 11px;
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
+
+  .preset-chip {
+    display: inline-block;
+    min-height: 0;
+    padding: 7px 10px;
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
+
+  .lock-brand .brand-device {
+    display: inline-block;
+    padding: 5px 10px;
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
+
+  .mode-label,
+  .btn-primary > span {
+    line-height: 1;
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
+}
+
+@media (max-width: 460px) {
+  .list-row {
+    padding: 11px 13px;
+    gap: 8px;
+  }
+
+  .list-row .row-title-line {
+    gap: 6px;
+  }
+
+  .list-row .row-title {
+    font-size: 13.5px;
+  }
+
+  .list-row .platform-tag {
+    font-size: 9px;
+    padding: 4px 6px;
+    letter-spacing: 0.03em;
+  }
+
+  .list-row .row-actions {
+    gap: 5px;
+  }
+
+  .list-row .pill-toggle {
+    padding: 6.5px 8.5px;
+    font-size: 10px;
+  }
+
+  .list-row .del-btn {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
