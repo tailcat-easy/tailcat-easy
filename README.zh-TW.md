@@ -49,7 +49,6 @@ irm https://raw.githubusercontent.com/tailcat-easy/tailcat-easy/main/scripts/ins
 [Homebrew](https://github.com/tailcat-easy/homebrew-tap) · macOS / Linux
 
 ```sh
-brew tap tailcat-easy/tap
 brew install tailcat-easy/tap/tailcat-easy
 ```
 
