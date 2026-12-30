@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-30
+
+### Changed
+- GitHub Releases now include six desktop archives, the signed Android APK and checksums for those seven downloads. CI still generates and checks Homebrew, Scoop and WinGet metadata.
+
 ## [0.3.0] - 2026-12-29
 
 ### Added

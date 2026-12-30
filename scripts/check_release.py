@@ -39,7 +39,8 @@ def check_binary(data, platform, arch):
 
 
 def check(directory, tag):
-    expected = {"winget.zip", "tailcat-easy.rb", "tailcat-easy.json", f"EasyTailcat-{tag}-android.apk"}
+    metadata = {"winget.zip", "tailcat-easy.rb", "tailcat-easy.json"}
+    expected = {f"EasyTailcat-{tag}-android.apk"}
     for platform in ("linux", "macos", "windows"):
         for arch in ("amd64", "arm64"):
             stem = f"tailcat-easy-{tag}-{platform}-{arch}"
@@ -75,7 +76,7 @@ def check(directory, tag):
         raise ValueError("missing Android native engine")
     for name in ("tailcat-easy.json", "tailcat-easy.rb"):
         check_member(name, (directory / name).read_bytes())
-    if {p.name for p in directory.iterdir()} != expected:
+    if {p.name for p in directory.iterdir()} != expected | metadata:
         raise ValueError("unexpected release asset set")
     with (directory / "SHA256SUMS.txt").open("w", encoding="ascii") as sums:
         for name in sorted(expected):
