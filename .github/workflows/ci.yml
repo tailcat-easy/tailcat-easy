@@ -78,8 +78,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Run macOS on public repositories. Private staging uses Windows only.
-        os: ${{ fromJSON(github.event.repository.private && '["windows-latest"]' || '["windows-latest","macos-latest"]') }}
+        # Keep the required macOS check on Intel. Apple Silicon runs separately.
+        os: ${{ fromJSON(github.event.repository.private && '["windows-latest"]' || '["windows-latest","macos-26-intel"]') }}
     if: github.server_url == 'https://github.com'
     runs-on: ${{ matrix.os }}
     steps:
