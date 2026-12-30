@@ -73,15 +73,10 @@ jobs:
             echo "python3 not installed on this runner; skipping installer test"
           fi
 
-  native:
-    name: Tests (${{ matrix.os == 'windows-latest' && 'Windows' || 'macOS' }})
-    strategy:
-      fail-fast: false
-      matrix:
-        # Keep the required macOS check on Intel. Apple Silicon runs separately.
-        os: ${{ fromJSON(github.event.repository.private && '["windows-latest"]' || '["windows-latest","macos-26-intel"]') }}
+  windows:
+    name: Tests (Windows)
     if: github.server_url == 'https://github.com'
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -96,12 +91,12 @@ jobs:
         run: go test -count=1 ./...
 
       - name: Check package manifests with local archives
-        run: ${{ matrix.os == 'windows-latest' && 'python' || 'python3' }} tests/package_manifests.py
+        run: python tests/package_manifests.py
 
       - name: Local install, upgrade and removal
         env:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
-        run: ${{ matrix.os == 'windows-latest' && 'python' || 'python3' }} tests/install.py
+        run: python tests/install.py
 
   browser:
     if: github.server_url == 'https://github.com'
