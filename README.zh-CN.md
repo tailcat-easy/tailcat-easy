@@ -43,6 +43,25 @@ curl -fsSL https://raw.githubusercontent.com/tailcat-easy/tailcat-easy/main/scri
 irm https://raw.githubusercontent.com/tailcat-easy/tailcat-easy/main/scripts/install.ps1 | iex
 ```
 
+<details>
+<summary>也可以使用软件包管理器安装</summary>
+
+[Homebrew](https://github.com/tailcat-easy/homebrew-tap) · macOS / Linux
+
+```sh
+brew tap tailcat-easy/tap
+brew install tailcat-easy/tap/tailcat-easy
+```
+
+[Scoop](https://github.com/tailcat-easy/scoop-bucket) · Windows
+
+```powershell
+scoop bucket add tailcat-easy https://github.com/tailcat-easy/scoop-bucket
+scoop install tailcat-easy/tailcat-easy
+```
+
+</details>
+
 Android：到 [Releases](https://github.com/tailcat-easy/tailcat-easy/releases) 下载 APK，或添加到 [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/tailcat-easy/tailcat-easy) 自动更新。NAS / VPS：用 Docker（见下方）。
 
 **2. 配对（只需一次）**
