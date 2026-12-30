@@ -1,6 +1,5 @@
-<p align="center">
-  <img src="docs/hero-zh-tw.png" width="100%" alt="Easy Tailcat — 短碼配對裝置，自己連或交給 AI" />
-</p>
+<p align="center"><img src="docs/icon.png" width="88" alt="" /></p>
+<h1 align="center">Easy Tailcat</h1>
 
 <p align="center">
   <a href="README.md">English</a> | <strong>繁體中文</strong> | <a href="README.zh-CN.md">简体中文</a>
@@ -10,13 +9,79 @@
   <a href="https://github.com/tailcat-easy/tailcat-easy/actions/workflows/ci.yml"><img src="https://github.com/tailcat-easy/tailcat-easy/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://github.com/tailcat-easy/tailcat-easy/releases/latest"><img src="https://img.shields.io/github/v/release/tailcat-easy/tailcat-easy?sort=semver" alt="Latest Release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-BSD_3--Clause-blue.svg" alt="License: BSD 3-Clause" /></a>
-  <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/tailcat-easy/tailcat-easy" alt="Go Version" /></a>
 </p>
 
-<h3 align="center">一組短碼，隨時隨地連回你自己的裝置。</h3>
-<p align="center">免帳號 · 免登入伺服器 · 免設定路由器</p>
+<p align="center"><strong>用 AI 管理家中伺服器或 Android 裝置，也能自己連線。</strong><br>端對端加密 · 免註冊 · 免設定路由器</p>
 
-遠端桌面連回家裡電腦、打開 NAS、SSH 進 VPS、透過家裡網路上網。或者，**直接叫 AI 幫你做**。
+請 AI 助理用 Easy Tailcat 的一次性配對碼連線。允許遠端操控後，你就能請它查看伺服器上的服務狀態，或在 Android 裝置上開啟檔案存取權限，讓它整理下載的檔案。
+
+<p align="center"><a href="https://github.com/tailcat-easy/tailcat-easy/releases/latest"><strong>下載最新版</strong></a> · <a href="#在兩台裝置安裝">在兩台裝置安裝</a> · <a href="#用-ai-管理伺服器">用 AI 管理伺服器</a> · <a href="#手動連線">手動連線</a> · <a href="#權限與隱私">權限與隱私</a></p>
+
+![模擬示範：配對並授權後，請 AI 安裝 Uptime Kuma](docs/demos/ai-simple-zh-TW.gif)
+
+## 在兩台裝置安裝
+
+**macOS · Homebrew**
+
+```sh
+brew install tailcat-easy/tap/tailcat-easy
+```
+
+**Linux**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/tailcat-easy/tailcat-easy/main/scripts/install.sh | sh
+```
+
+**Windows · PowerShell**
+
+```powershell
+irm https://raw.githubusercontent.com/tailcat-easy/tailcat-easy/main/scripts/install.ps1 | iex
+```
+
+**Android** · [下載 APK](https://github.com/tailcat-easy/tailcat-easy/releases/download/v0.3.1/EasyTailcat-v0.3.1-android.apk)
+
+## 用 AI 管理伺服器
+
+**1. 在伺服器產生短碼。** 選擇「被控端模式 → 產生配對短碼」，先不要自動授予操控權限。
+
+**2. 在筆電請 AI 配對。** 請使用可信任的 AI 工具，並將範例中的短碼換成自己的。
+
+> 請使用 Easy Tailcat CLI（<https://github.com/tailcat-easy/tailcat-easy>）與我的伺服器配對。在這台筆電執行 `tailcat-easy join 37-826419 --alias homelab`，回報結果後等我授權。
+
+**3. 在伺服器授權，再請 AI 部署。** 開啟「允許遠端操控」，只對剛配對的筆電授予「操控」權限。AI 就能以執行 Easy Tailcat 的帳號讀寫檔案、執行指令。以下範例需要該帳號能使用 Docker。
+
+> 請透過 `tailcat-easy exec homelab`，用 Docker 在伺服器上安裝 Uptime Kuma。保留監控資料，服務只綁定 `127.0.0.1:3001`。確認服務正常後，在筆電執行 `tailcat-easy forward homelab 3001`，保持轉發並給我本機網址。
+
+在筆電開啟 `http://127.0.0.1:3001` 建立管理員帳號。使用監控頁面時請保持轉發程序執行，部署完成後即可撤銷操控權限。
+
+## 手動連線
+
+只要連 SSH、遠端桌面或 NAS 管理頁，無須開啟遠端操控。
+
+![筆電與家中電腦配對並轉發 SSH](docs/demos/pair-zh-TW.gif)
+
+### 1. 配對一次
+
+- 家中電腦或伺服器：**被控端模式 → 產生配對短碼**，會得到像 `37-826419` 的短碼。
+- 隨身筆電或手機：**控制端模式 → 輸入短碼配對裝置**，輸入那組短碼。
+
+配對碼只能使用一次。請用自己的新短碼取代範例，並只分享給信任的對象。
+
+### 2. 連上服務
+
+在控制端的裝置卡片按 **+ 轉發連接埠**，輸入被控端已啟用的服務連接埠，再用畫面顯示的本機位址連線。
+
+| 服務 | 被控端連接埠 | 筆電操作範例 |
+| --- | --- | --- |
+| SSH | `22` | `ssh -p 2222 user@127.0.0.1` |
+| NAS | `5000` | `http://127.0.0.1:5000` |
+| 遠端桌面 | `3389` | `127.0.0.1:3389` |
+
+SSH 範例假設本機使用 `2222`，請將 `user` 換成伺服器上的帳號。
+
+<details>
+<summary>查看被控端與控制端畫面</summary>
 
 <table align="center">
   <tr>
@@ -29,70 +94,9 @@
   </tr>
 </table>
 
-## 三步驟開始
-
-**1. 兩台裝置都安裝**
-
-```bash
-# Linux / macOS
-curl -fsSL https://raw.githubusercontent.com/tailcat-easy/tailcat-easy/main/scripts/install.sh | sh
-```
-
-```powershell
-# Windows
-irm https://raw.githubusercontent.com/tailcat-easy/tailcat-easy/main/scripts/install.ps1 | iex
-```
-
-<details>
-<summary>也可以使用套件管理器安裝</summary>
-
-[Homebrew](https://github.com/tailcat-easy/homebrew-tap) · macOS / Linux
-
-```sh
-brew install tailcat-easy/tap/tailcat-easy
-```
-
-[Scoop](https://github.com/tailcat-easy/scoop-bucket) · Windows
-
-```powershell
-scoop bucket add tailcat-easy https://github.com/tailcat-easy/scoop-bucket
-scoop install tailcat-easy/tailcat-easy
-```
-
 </details>
 
-Android：到 [Releases](https://github.com/tailcat-easy/tailcat-easy/releases) 下載 APK，或加入 [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/tailcat-easy/tailcat-easy) 自動更新。NAS / VPS：用 Docker（見下方）。
-
-**2. 配對（只要一次）**
-
-- 要被連的裝置：**被控端模式 → 產生配對短碼**，會得到像 `12-483920` 的短碼。
-- 你手上的裝置：**控制端模式 → 輸入短碼配對裝置**，輸入那組短碼。
-
-**3. 連線**
-
-- **遠端桌面**：在裝置卡片按 **+ 轉發連接埠**，填 `3389`，把本地位址貼到「遠端桌面連線」。
-- **NAS / 網頁後台**：轉發 `5000`，用瀏覽器開啟本地位址。
-- **透過家裡上網**：打開**透過此裝置上網**。
-
-就這樣。
-
-## 或者，交給 AI
-
-跟你的 AI agent 說：
-
-> 用 tailcat-easy（https://github.com/tailcat-easy/tailcat-easy）配對 `12-483920`，取名 `home-pc`。
-
-之後直接交代：
-
-> `home-pc` 硬碟快滿了，找出是什麼佔掉空間。
-
-> `my-vps` 上的網站掛了，看一下 log，修好後重啟。
-
-> 把 `app-release.apk` 裝到我的手機 `pixel-8`。
-
-要讓 AI 執行指令或讀寫檔案，請先在被控端打開**允許遠端操控**。
-
-## 預設就安全
+## 權限與隱私
 
 - 只有你配對過的裝置能連，而且隨時可以立即撤銷。
 - 遠端操控（執行指令、讀寫檔案）**預設關閉**，你打開才會生效。
@@ -107,41 +111,6 @@ Android：到 [Releases](https://github.com/tailcat-easy/tailcat-easy/releases) 
 | **macOS**（amd64 / arm64） | 本機瀏覽器 UI | — | 手動 / CLI | 本機 SOCKS5 | 支援 |
 | **Linux**（amd64 / arm64） | 本機瀏覽器 UI + CLI | `systemd` 服務 | `--systemd` / Docker | 本機 SOCKS5 | 支援 |
 | **Android**（arm64 / x86_64） | 原生 WebView APK | 前景服務 | 開機自啟 | 全機 VPN | 支援 |
-
-<details>
-<summary><b>指令速查與 MCP</b></summary>
-
-```bash
-# 被控端
-tailcat-easy pair [--allow-remote-control] [--allow-exit-node] [--ports 22,8080]
-tailcat-easy serve [--exit-node] [--restrict-ports]
-
-# 控制端
-tailcat-easy join 12-483920 --alias home-pc
-tailcat-easy forward home-pc 3389                  # 也可寫 2222:22 或 15000:192.168.1.10:80
-tailcat-easy forward my-vps 2222:22                # 然後 ssh -p 2222 user@127.0.0.1
-tailcat-easy exec home-pc -- df -h                 # 需開啟遠端操控
-tailcat-easy exit-node use home-pc --listen 127.0.0.1:1080
-tailcat-easy peer list
-tailcat-easy peer revoke home-pc
-```
-
-- Linux 開機自動執行：`curl -fsSL .../install.sh | sh -s -- --systemd`
-- 中繼：`--force-derp` 讓流量只走中繼，`--derp host:port` 改用自架中繼。
-- **MCP 設定範例**（適用於 Claude Desktop、Cursor 等支援 MCP 的工具）：
-
-```json
-{
-  "mcpServers": {
-    "tailcat-easy": {
-      "command": "tailcat-easy",
-      "args": ["mcp"]
-    }
-  }
-}
-```
-
-</details>
 
 <details>
 <summary><b>Docker（NAS / VPS）</b></summary>
@@ -159,6 +128,28 @@ docker run -d --name tailcat-easy --restart unless-stopped --network host -v tai
 </details>
 
 <details>
+<summary><b>指令速查</b></summary>
+
+```bash
+# 被控端
+tailcat-easy pair [--allow-remote-control] [--allow-exit-node] [--ports 22,8080]
+tailcat-easy serve [--allow-remote-control] [--exit-node] [--restrict-ports]
+
+# 控制端
+tailcat-easy join 12-483920 --alias home-pc
+tailcat-easy forward home-pc 3389                  # 也可寫 2222:22 或 15000:192.168.1.10:80
+tailcat-easy forward my-vps 2222:22                # 然後 ssh -p 2222 user@127.0.0.1
+tailcat-easy exec home-pc -- df -h                 # 需開啟遠端操控
+tailcat-easy exit-node use home-pc --listen 127.0.0.1:1080
+tailcat-easy peer list
+tailcat-easy peer revoke home-pc
+```
+
+- Linux 開機自動執行：`curl -fsSL https://raw.githubusercontent.com/tailcat-easy/tailcat-easy/main/scripts/install.sh | sh -s -- --systemd`
+- 中繼：`--force-derp` 讓流量只走中繼，`--derp host:port` 改用自架中繼。
+</details>
+
+<details>
 <summary><b>更多技巧</b></summary>
 
 - **常用捷徑**：被控端在**設定 → 連接埠權限**新增一筆（如 `rdp`、`3389`），控制端卡片就會出現一鍵開關。
@@ -173,6 +164,8 @@ docker run -d --name tailcat-easy --restart unless-stopped --network host -v tai
 
 <details>
 <summary><b>從原始碼編譯與移除</b></summary>
+
+若透過 Homebrew 或 Scoop 安裝，請用 `brew uninstall tailcat-easy` 或 `scoop uninstall tailcat-easy` 移除。下方手動移除步驟適用於腳本安裝。
 
 ```bash
 # 從原始碼編譯 CLI 與 GUI（Go 版本見 go.mod）
