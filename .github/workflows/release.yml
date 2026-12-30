@@ -10,7 +10,7 @@ on:
         description: Stable version to rehearse without publishing (vX.Y.Z)
         type: string
         required: true
-        default: v0.3.0
+        default: v0.3.1
 
 permissions:
   contents: read
@@ -460,13 +460,18 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: python3 src/scripts/package_manifests.py dist "$REPO_URL" "$TAG"
 
-      - name: Generate SHA256SUMS
-        shell: bash
+      - name: Verify stable packages and generate download checksums
+        if: "!contains(github.ref_name, '-')"
+        run: python3 src/scripts/check_release.py dist "$GITHUB_REF_NAME"
+
+      - name: Generate prerelease checksums
+        if: contains(github.ref_name, '-')
         working-directory: dist
-        run: |
-          shopt -s nullglob
-          sha256sum *.zip *.tar.gz *.apk *.rb *.json > SHA256SUMS.txt
-          cat SHA256SUMS.txt
+        run: sha256sum tailcat-easy-*.zip tailcat-easy-*.tar.gz EasyTailcat-*.apk > SHA256SUMS.txt
+
+      - name: Verify download checksums
+        working-directory: dist
+        run: sha256sum -c SHA256SUMS.txt
 
       # Verifiable with: gh attestation verify <file> --repo tailcat-easy/tailcat-easy
       - name: Attest build provenance
@@ -487,7 +492,12 @@ jobs:
         if: github.server_url == 'https://github.com'
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          files: dist/*
+          fail_on_unmatched_files: true
+          files: |
+            dist/tailcat-easy-*.zip
+            dist/tailcat-easy-*.tar.gz
+            dist/EasyTailcat-*.apk
+            dist/SHA256SUMS.txt
           body_path: ${{ steps.notes.outputs.file }}
           generate_release_notes: ${{ steps.notes.outputs.file == '' }}
           prerelease: ${{ contains(github.ref_name, '-') }}

@@ -79,8 +79,8 @@ Please **do not** open public issues for security vulnerabilities. Follow [SECUR
 2. Tag and push a semver tag matching `v*`:
 
 ```bash
-git tag v0.3.0
-git push origin v0.3.0
+git tag v0.3.1
+git push origin v0.3.1
 ```
 
 The release workflow runs tests, cross-compiles Windows/Linux/macOS binaries,
@@ -90,13 +90,13 @@ to GHCR and generates provenance attestations.
 
 ### Package manager files
 
-Stable releases include a Homebrew formula (`tailcat-easy.rb`), a Scoop
+The stable release workflow generates and checks a Homebrew formula (`tailcat-easy.rb`), a Scoop
 manifest (`tailcat-easy.json`) and the WinGet manifests (`winget.zip`).
 The generator checks the archive layout and hashes the actual build outputs.
 To reproduce the metadata, place the six desktop archives in `dist/` and run
 
 ```bash
-python3 scripts/package_manifests.py dist https://github.com/tailcat-easy/tailcat-easy v0.3.0
+python3 scripts/package_manifests.py dist https://github.com/tailcat-easy/tailcat-easy v0.3.1
 ```
 
 Use the URL of the repository hosting your release. Package managers need
@@ -105,7 +105,7 @@ Keep access tokens out of the manifests.
 
 Before publishing to a package registry, test the formula in a Homebrew tap,
 test the JSON file in a Scoop bucket and run `winget validate --manifest`
-with the unpacked WinGet directory. The release workflow only attaches files.
+with the unpacked WinGet directory. These files stay out of Release assets and the public checksum list.
 Submitting them to public catalogs is a separate step.
 
 ## Regression checks
