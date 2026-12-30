@@ -43,6 +43,25 @@ curl -fsSL https://raw.githubusercontent.com/tailcat-easy/tailcat-easy/main/scri
 irm https://raw.githubusercontent.com/tailcat-easy/tailcat-easy/main/scripts/install.ps1 | iex
 ```
 
+<details>
+<summary>Alternatively, use a package manager</summary>
+
+[Homebrew](https://github.com/tailcat-easy/homebrew-tap) · macOS / Linux
+
+```sh
+brew tap tailcat-easy/tap
+brew install tailcat-easy/tap/tailcat-easy
+```
+
+[Scoop](https://github.com/tailcat-easy/scoop-bucket) · Windows
+
+```powershell
+scoop bucket add tailcat-easy https://github.com/tailcat-easy/scoop-bucket
+scoop install tailcat-easy/tailcat-easy
+```
+
+</details>
+
 Android: download the APK from [Releases](https://github.com/tailcat-easy/tailcat-easy/releases), or add it to [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/tailcat-easy/tailcat-easy) for automatic updates. NAS / VPS: use Docker (see below).
 
 **2. Pair (only once)**
