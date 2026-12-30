@@ -1,6 +1,5 @@
-<p align="center">
-  <img src="docs/hero-en.png" width="100%" alt="Easy Tailcat — Pair once. Connect yourself, or let AI do it." />
-</p>
+<p align="center"><img src="docs/icon.png" width="88" alt="" /></p>
+<h1 align="center">Easy Tailcat</h1>
 
 <p align="center">
   <strong>English</strong> | <a href="README.zh-TW.md">繁體中文</a> | <a href="README.zh-CN.md">简体中文</a>
@@ -10,13 +9,79 @@
   <a href="https://github.com/tailcat-easy/tailcat-easy/actions/workflows/ci.yml"><img src="https://github.com/tailcat-easy/tailcat-easy/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://github.com/tailcat-easy/tailcat-easy/releases/latest"><img src="https://img.shields.io/github/v/release/tailcat-easy/tailcat-easy?sort=semver" alt="Latest Release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-BSD_3--Clause-blue.svg" alt="License: BSD 3-Clause" /></a>
-  <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/tailcat-easy/tailcat-easy" alt="Go Version" /></a>
 </p>
 
-<h3 align="center">Reach your own devices from anywhere, with one short code.</h3>
-<p align="center">No account · No login server · No router setup</p>
+<p align="center"><strong>Manage your home server or Android device with AI, or connect directly.</strong><br>End-to-end encryption · No account · No router changes</p>
 
-Remote Desktop into your home PC, open your NAS, SSH into your VPS, browse through your home internet. Or just **tell your AI to do the work for you**.
+Just ask your AI assistant to connect using a one-time pairing code from Easy Tailcat. Once you approve remote control, it can check services on your server or, with file access enabled, organize downloads on your Android device.
+
+<p align="center"><a href="https://github.com/tailcat-easy/tailcat-easy/releases/latest"><strong>Download</strong></a> · <a href="#install-on-both-devices">Install on both devices</a> · <a href="#use-ai-with-the-cli">Use AI with the CLI</a> · <a href="#connect-manually">Connect manually</a> · <a href="#access-and-privacy">Access and privacy</a></p>
+
+![Simulated demo of pairing, granting access and asking AI to install Uptime Kuma](docs/demos/ai-simple-en.gif)
+
+## Install on both devices
+
+**macOS · Homebrew**
+
+```sh
+brew install tailcat-easy/tap/tailcat-easy
+```
+
+**Linux**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/tailcat-easy/tailcat-easy/main/scripts/install.sh | sh
+```
+
+**Windows · PowerShell**
+
+```powershell
+irm https://raw.githubusercontent.com/tailcat-easy/tailcat-easy/main/scripts/install.ps1 | iex
+```
+
+**Android** · [Download APK](https://github.com/tailcat-easy/tailcat-easy/releases/download/v0.3.1/EasyTailcat-v0.3.1-android.apk)
+
+## Use AI with the CLI
+
+**1. Generate a code on the server.** Choose **Server Mode → Generate Pairing Code**. Leave automatic remote control off.
+
+**2. Ask a trusted AI assistant on your laptop to pair.** Replace the example with your one-time code.
+
+> Use the Easy Tailcat CLI (<https://github.com/tailcat-easy/tailcat-easy>) to pair with my server. Run `tailcat-easy join 37-826419 --alias homelab` on this laptop, then report the result and wait for my approval.
+
+**3. Approve access on the server.** Enable **Remote Control** and grant **CTRL** only to your laptop. The assistant can now run commands and access files with the permissions of the Easy Tailcat user. This example requires Docker on the server.
+
+> Use `tailcat-easy exec homelab` to install Uptime Kuma with Docker. Persist its data and bind it only to `127.0.0.1:3001`. Verify the service, then keep `tailcat-easy forward homelab 3001` running on my laptop and give me the local URL.
+
+Open `http://127.0.0.1:3001` on the laptop to create your administrator account. Keep the forward running while using the dashboard. Revoke remote control when done.
+
+## Connect manually
+
+For SSH, Remote Desktop or a NAS dashboard, leave Remote Control off.
+
+![Pair a laptop with a home PC and forward SSH](docs/demos/pair-en.gif)
+
+### 1. Pair once
+
+- On the device you want to reach: **Server Mode → Generate Pairing Code**. You get a code like `37-826419`.
+- On the device in your hands: **Client Mode → Pair with Short Code**, then enter that code.
+
+The code is single-use. Share it only with a trusted device. Use a fresh code from your server in place of the example.
+
+### 2. Open a service
+
+On the client, select **+ Forward Port** on the paired device. Enter the port of a running service, then use the local address Easy Tailcat shows.
+
+| Service | Server port | Example on your laptop |
+| --- | --- | --- |
+| SSH | `22` | `ssh -p 2222 user@127.0.0.1` |
+| NAS | `5000` | `http://127.0.0.1:5000` |
+| Remote Desktop | `3389` | `127.0.0.1:3389` |
+
+The SSH example assumes local port `2222`. Replace `user` with your server username.
+
+<details>
+<summary>Server and client screenshots</summary>
 
 <table align="center">
   <tr>
@@ -29,70 +94,9 @@ Remote Desktop into your home PC, open your NAS, SSH into your VPS, browse throu
   </tr>
 </table>
 
-## Get started in 3 steps
-
-**1. Install on both devices**
-
-```bash
-# Linux / macOS
-curl -fsSL https://raw.githubusercontent.com/tailcat-easy/tailcat-easy/main/scripts/install.sh | sh
-```
-
-```powershell
-# Windows
-irm https://raw.githubusercontent.com/tailcat-easy/tailcat-easy/main/scripts/install.ps1 | iex
-```
-
-<details>
-<summary>Alternatively, use a package manager</summary>
-
-[Homebrew](https://github.com/tailcat-easy/homebrew-tap) · macOS / Linux
-
-```sh
-brew install tailcat-easy/tap/tailcat-easy
-```
-
-[Scoop](https://github.com/tailcat-easy/scoop-bucket) · Windows
-
-```powershell
-scoop bucket add tailcat-easy https://github.com/tailcat-easy/scoop-bucket
-scoop install tailcat-easy/tailcat-easy
-```
-
 </details>
 
-Android: download the APK from [Releases](https://github.com/tailcat-easy/tailcat-easy/releases), or add it to [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/tailcat-easy/tailcat-easy) for automatic updates. NAS / VPS: use Docker (see below).
-
-**2. Pair (only once)**
-
-- On the device you want to reach: **Server Mode → Generate Pairing Code**. You get a code like `12-483920`.
-- On the device in your hands: **Client Mode → Pair with Short Code**, then enter that code.
-
-**3. Connect**
-
-- **Remote Desktop**: on the device card, click **+ Forward Port**, enter `3389`, then paste the local address into Remote Desktop.
-- **NAS / web admin**: forward `5000` and open the local address in your browser.
-- **Browse through home**: turn on **Route Internet**.
-
-That's it.
-
-## Or let your AI do it
-
-Tell your AI agent:
-
-> Use tailcat-easy (https://github.com/tailcat-easy/tailcat-easy) to pair with `12-483920` and name it `home-pc`.
-
-Then just ask:
-
-> `home-pc` is almost out of disk space. Find what's using it.
-
-> The site on `my-vps` is down. Check the logs, fix it, and restart it.
-
-> Install `app-release.apk` on my phone `pixel-8`.
-
-For the AI to run commands or access files, turn on **Remote Control** on the server first.
-
-## Safe by default
+## Access and privacy
 
 - Only devices you paired can connect, and you can revoke any of them instantly.
 - Remote Control (running commands, accessing files) is **off** until you turn it on.
@@ -107,41 +111,6 @@ For the AI to run commands or access files, turn on **Remote Control** on the se
 | **macOS** (amd64 / arm64) | Local browser UI | — | Manual / CLI | Local SOCKS5 | Yes |
 | **Linux** (amd64 / arm64) | Local browser UI + CLI | `systemd` service | `--systemd` / Docker | Local SOCKS5 | Yes |
 | **Android** (arm64 / x86_64) | Native WebView APK | Foreground service | Boot auto-start | Full-device VPN | Yes |
-
-<details>
-<summary><b>Command line & MCP</b></summary>
-
-```bash
-# Server
-tailcat-easy pair [--allow-remote-control] [--allow-exit-node] [--ports 22,8080]
-tailcat-easy serve [--exit-node] [--restrict-ports]
-
-# Client
-tailcat-easy join 12-483920 --alias home-pc
-tailcat-easy forward home-pc 3389                  # also 2222:22 or 15000:192.168.1.10:80
-tailcat-easy forward my-vps 2222:22                # then: ssh -p 2222 user@127.0.0.1
-tailcat-easy exec home-pc -- df -h                 # needs Remote Control
-tailcat-easy exit-node use home-pc --listen 127.0.0.1:1080
-tailcat-easy peer list
-tailcat-easy peer revoke home-pc
-```
-
-- Run at boot on Linux: `curl -fsSL .../install.sh | sh -s -- --systemd`
-- Relays: `--force-derp` sends traffic through relays only; `--derp host:port` uses your own relay.
-- **MCP config** (for Claude Desktop, Cursor, or any MCP client):
-
-```json
-{
-  "mcpServers": {
-    "tailcat-easy": {
-      "command": "tailcat-easy",
-      "args": ["mcp"]
-    }
-  }
-}
-```
-
-</details>
 
 <details>
 <summary><b>Docker (NAS / VPS)</b></summary>
@@ -159,6 +128,28 @@ docker run -d --name tailcat-easy --restart unless-stopped --network host -v tai
 </details>
 
 <details>
+<summary><b>Command line</b></summary>
+
+```bash
+# Server
+tailcat-easy pair [--allow-remote-control] [--allow-exit-node] [--ports 22,8080]
+tailcat-easy serve [--allow-remote-control] [--exit-node] [--restrict-ports]
+
+# Client
+tailcat-easy join 12-483920 --alias home-pc
+tailcat-easy forward home-pc 3389                  # also 2222:22 or 15000:192.168.1.10:80
+tailcat-easy forward my-vps 2222:22                # then: ssh -p 2222 user@127.0.0.1
+tailcat-easy exec home-pc -- df -h                 # needs Remote Control
+tailcat-easy exit-node use home-pc --listen 127.0.0.1:1080
+tailcat-easy peer list
+tailcat-easy peer revoke home-pc
+```
+
+- Run at boot on Linux: `curl -fsSL https://raw.githubusercontent.com/tailcat-easy/tailcat-easy/main/scripts/install.sh | sh -s -- --systemd`
+- Relays: `--force-derp` sends traffic through relays only; `--derp host:port` uses your own relay.
+</details>
+
+<details>
 <summary><b>More tips</b></summary>
 
 - **Shortcuts**: add an entry under **Settings → Port Access** on the server (e.g. `rdp`, `3389`) and it appears as a one-click toggle on the client.
@@ -173,6 +164,8 @@ docker run -d --name tailcat-easy --restart unless-stopped --network host -v tai
 
 <details>
 <summary><b>Build from source & uninstall</b></summary>
+
+If you installed with Homebrew or Scoop, use `brew uninstall tailcat-easy` or `scoop uninstall tailcat-easy`. The manual removal steps below are for script installs.
 
 ```bash
 # Build CLI & GUI from source (Go version per go.mod)
